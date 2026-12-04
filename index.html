@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    // ▼▼▼ 아래 따옴표 안에 가족 여행 Apps Script 웹 앱 주소를 붙여넣으세요 ▼▼▼
+    // ▼▼▼ 아래 따옴표 안에 [가족 여행] Apps Script 웹 앱 주소를 붙여넣으세요 ▼▼▼
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyWMIpfJz8qkOJCWMknLTfqJAXeg--oMHJDPWRosjSWa3qFy8c2H0bUE3sgSEBMzzwH/exec";
   </script>
-  <!-- 아이폰 & 갤럭시 앱 아이콘 설정 -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -29,11 +28,11 @@
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; }
     .badge { background: #E08E79; color: #fff; padding: 4px 11px; border-radius: 14px; font-size: 12px; font-weight: bold; }
-    .btn-sm { background: #fff; border: 1px solid #DDD; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn-sm { background: #fff; border: 1px solid #DDD; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; color: #3D352E; }
     .trip-title { font-size: 20px; font-weight: bold; margin: 8px 0 2px; }
     .trip-date { font-size: 13px; color: #777; }
-    
-    /* 가족 별명 선택 & 등록 영역 */
+
+    /* 가족 별명 선택 & 등록 바 */
     .member-bar {
       display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px;
       align-items: center; scrollbar-width: none;
@@ -87,18 +86,44 @@
     .btn-teal { background: #4A90A4; }
     .btn-orange { background: #F5A623; }
 
-    .cur-tabs {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
+    /* 가로 스크롤 서브 탭 (날짜 탭 & 통화 탭 공용) */
+    .sub-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
       scrollbar-width: none;
     }
-    .cur-tabs::-webkit-scrollbar { display: none; }
-    .cur-tab {
-      flex: 0 0 auto; padding: 7px 11px; border-radius: 20px; border: 1.5px solid #E2D9CE;
+    .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-tab {
+      flex: 0 0 auto; padding: 7px 12px; border-radius: 20px; border: 1.5px solid #E2D9CE;
       background: #fff; font-size: 12.5px; font-weight: bold; color: #666; cursor: pointer;
     }
-    .cur-tab.active {
+    .sub-tab.active {
       border-color: #E08E79; background: #E08E79; color: #fff;
     }
+
+    /* 읽기 전용 요약 타임테이블 스타일 */
+    .timetable-card {
+      background: #FAF8F5; border: 1px solid #E5DFD7; border-radius: 16px;
+      padding: 13px; margin-bottom: 14px;
+    }
+    .tt-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .tt-badge {
+      font-size: 11px; background: #EFE9E1; color: #7A6E6E; padding: 3px 8px; border-radius: 8px;
+    }
+    .tt-day-title {
+      font-size: 12.5px; font-weight: bold; color: #B55D47; background: #FCEEE9;
+      padding: 5px 10px; border-radius: 8px; margin: 8px 0 4px;
+    }
+    .tt-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff;
+      border-radius: 10px; overflow: hidden;
+    }
+    .tt-table th, .tt-table td {
+      padding: 7px 9px; border-bottom: 1px solid #F2ECE4; text-align: left; vertical-align: top;
+    }
+    .tt-table th { background: #F5F0EA; color: #5C4B3B; font-weight: bold; width: 64px; }
+    .tt-table tr:last-child td, .tt-table tr:last-child th { border-bottom: none; }
 
     .rate-info-bar {
       display: flex; justify-content: space-between; align-items: center;
@@ -208,21 +233,32 @@
       <input type="date" id="setEnd">
     </div>
     <div style="font-size:12px; color:#666; margin-bottom:4px;">기본 통화 탭 선택 (실시간 환율 자동 적용)</div>
-    <div class="cur-tabs" id="setCurTabs">
-      <button type="button" class="cur-tab active" data-cur="JPY" onclick="selectSettingCur('JPY')">🇯🇵 엔화 (JPY)</button>
-      <button type="button" class="cur-tab" data-cur="THB" onclick="selectSettingCur('THB')">🇹🇭 태국 (THB)</button>
-      <button type="button" class="cur-tab" data-cur="EUR" onclick="selectSettingCur('EUR')">🇪🇺 유로 (EUR)</button>
-      <button type="button" class="cur-tab" data-cur="USD" onclick="selectSettingCur('USD')">🇺🇸 달러 (USD)</button>
-      <button type="button" class="cur-tab" data-cur="TWD" onclick="selectSettingCur('TWD')">🇹🇼 대만 (TWD)</button>
-      <button type="button" class="cur-tab" data-cur="VND" onclick="selectSettingCur('VND')">🇻🇳 베트남 (VND)</button>
-      <button type="button" class="cur-tab" data-cur="KRW" onclick="selectSettingCur('KRW')">🇰🇷 국내 원화</button>
+    <div class="sub-tabs" id="setCurTabs">
+      <button type="button" class="sub-tab active" data-cur="JPY" onclick="selectSettingCur('JPY')">🇯🇵 엔화 (JPY)</button>
+      <button type="button" class="sub-tab" data-cur="THB" onclick="selectSettingCur('THB')">🇹🇭 태국 (THB)</button>
+      <button type="button" class="sub-tab" data-cur="EUR" onclick="selectSettingCur('EUR')">🇪🇺 유로 (EUR)</button>
+      <button type="button" class="sub-tab" data-cur="USD" onclick="selectSettingCur('USD')">🇺🇸 달러 (USD)</button>
+      <button type="button" class="sub-tab" data-cur="TWD" onclick="selectSettingCur('TWD')">🇹🇼 대만 (TWD)</button>
+      <button type="button" class="sub-tab" data-cur="VND" onclick="selectSettingCur('VND')">🇻🇳 베트남 (VND)</button>
+      <button type="button" class="sub-tab" data-cur="KRW" onclick="selectSettingCur('KRW')">🇰🇷 국내 원화</button>
     </div>
     <div class="rate-info-bar" id="setRateInfo">실시간 환율 불러오는 중...</div>
     <button type="button" class="btn-main" onclick="saveSettings()">설정 저장하기</button>
   </div>
 
-  <!-- 1. 계획 -->
+  <!-- 1. 계획 (상단에 일정 기반 읽기 전용 요약 타임테이블 포함) -->
   <div id="sec-plan" class="section active">
+    <!-- 읽기 전용 요약 타임테이블 -->
+    <div class="timetable-card">
+      <div class="tt-header">
+        <strong style="font-size:14px; color:#3D352E;">📋 확정 일정 요약 타임테이블</strong>
+        <span class="tt-badge">🔒 읽기 전용 (일정 탭 연동)</span>
+      </div>
+      <div id="summaryTimetable">
+        <div style="font-size:12px; color:#888; text-align:center; padding:10px 0;">일정 탭에 일정을 등록하면 자동으로 요약표가 만들어집니다.</div>
+      </div>
+    </div>
+
     <div id="editPlanBox" class="edit-box">
       <div class="edit-title">✏️ 계획 수정하기</div>
       <input type="hidden" id="editPlanId">
@@ -261,7 +297,7 @@
     <div id="planList"></div>
   </div>
 
-  <!-- 2. 일정 -->
+  <!-- 2. 일정 (날짜별 소규모 서브 탭 포함) -->
   <div id="sec-schedule" class="section">
     <div class="card" style="background:#EFF6FC;">
       <div style="font-weight:bold; margin-bottom:6px; color:#2B6CB0;">🧭 구글 지도 길찾기</div>
@@ -294,6 +330,10 @@
       <input type="text" id="schMemo" placeholder="메모 / 예약번호">
       <button type="button" class="btn-main" onclick="saveSchedule()">+ 확정 일정 등록</button>
     </div>
+
+    <!-- 날짜별 소규모 서브 탭 -->
+    <div class="sub-tabs" id="scheduleDateTabs"></div>
+
     <div id="scheduleList"></div>
   </div>
 
@@ -351,7 +391,7 @@
     <div id="souvenirList"></div>
   </div>
 
-  <!-- 4. AI번역 & 실전 여행 필수 회화 -->
+  <!-- 4. AI번역 -->
   <div id="sec-trans" class="section">
     <div class="form-box" style="background:#F4F8FB; border-color:#6B9AC4;">
       <div style="font-weight:bold; font-size:15px; margin-bottom:8px; color:#3A6B82;">🌐 AI 통번역 & 원어민 음성</div>
@@ -384,7 +424,7 @@
 
     <div class="form-box" style="background:#FFFDF7; border-color:#E08E79;">
       <div style="font-weight:bold; font-size:15px; margin-bottom:4px; color:#B55D47;">⚡ 가족 여행 상황별 원터치 회화</div>
-      <div style="font-size:12px; color:#666; margin-bottom:8px;">터치 한 번으로 현지어 번역 + 발음 + 음성 재생이 바로 실행돼요!</div>
+      <div style="font-size:12px; color:#666; margin-bottom:8px;">버튼을 누르면 현지어 번역 + 발음 + 음성 재생이 바로 실행돼요!</div>
       <div class="card-actions">
         <button type="button" class="chip-btn" onclick="quickPhrase('가족 일행입니다. 같이 앉을 수 있는 자리 있나요?')">👨‍👩‍👧‍👦 가족 단체 자리 문의</button>
         <button type="button" class="chip-btn" onclick="quickPhrase('이 가게에서 제일 인기 있는 메뉴 추천해주세요!')">🍜 인기 메뉴 추천</button>
@@ -426,14 +466,14 @@
           <option value="계좌이체">🏦 계좌이체</option>
         </select>
       </div>
-      <div class="cur-tabs" id="editExpCurTabs">
-        <button type="button" class="cur-tab" data-cur="JPY" onclick="selectEditExpCur('JPY')">🇯🇵 엔화</button>
-        <button type="button" class="cur-tab" data-cur="THB" onclick="selectEditExpCur('THB')">🇹🇭 태국</button>
-        <button type="button" class="cur-tab" data-cur="EUR" onclick="selectEditExpCur('EUR')">🇪🇺 유로</button>
-        <button type="button" class="cur-tab" data-cur="USD" onclick="selectEditExpCur('USD')">🇺🇸 달러</button>
-        <button type="button" class="cur-tab" data-cur="TWD" onclick="selectEditExpCur('TWD')">🇹🇼 대만</button>
-        <button type="button" class="cur-tab" data-cur="VND" onclick="selectEditExpCur('VND')">🇻🇳 베트남</button>
-        <button type="button" class="cur-tab" data-cur="KRW" onclick="selectEditExpCur('KRW')">🇰🇷 원화</button>
+      <div class="sub-tabs" id="editExpCurTabs">
+        <button type="button" class="sub-tab" data-cur="JPY" onclick="selectEditExpCur('JPY')">🇯🇵 엔화</button>
+        <button type="button" class="sub-tab" data-cur="THB" onclick="selectEditExpCur('THB')">🇹🇭 태국</button>
+        <button type="button" class="sub-tab" data-cur="EUR" onclick="selectEditExpCur('EUR')">🇪🇺 유로</button>
+        <button type="button" class="sub-tab" data-cur="USD" onclick="selectEditExpCur('USD')">🇺🇸 달러</button>
+        <button type="button" class="sub-tab" data-cur="TWD" onclick="selectEditExpCur('TWD')">🇹🇼 대만</button>
+        <button type="button" class="sub-tab" data-cur="VND" onclick="selectEditExpCur('VND')">🇻🇳 베트남</button>
+        <button type="button" class="sub-tab" data-cur="KRW" onclick="selectEditExpCur('KRW')">🇰🇷 원화</button>
       </div>
       <div class="rate-info-bar" id="editExpRateInfo">자동 적용 환율 계산 중...</div>
       <input type="text" id="editExpTitle" placeholder="사용 내역">
@@ -454,14 +494,14 @@
           <option value="계좌이체">🏦 계좌이체</option>
         </select>
       </div>
-      <div class="cur-tabs" id="expCurTabs">
-        <button type="button" class="cur-tab active" data-cur="JPY" onclick="selectExpCur('JPY')">🇯🇵 엔화</button>
-        <button type="button" class="cur-tab" data-cur="THB" onclick="selectExpCur('THB')">🇹🇭 태국</button>
-        <button type="button" class="cur-tab" data-cur="EUR" onclick="selectExpCur('EUR')">🇪🇺 유로</button>
-        <button type="button" class="cur-tab" data-cur="USD" onclick="selectExpCur('USD')">🇺🇸 달러</button>
-        <button type="button" class="cur-tab" data-cur="TWD" onclick="selectExpCur('TWD')">🇹🇼 대만</button>
-        <button type="button" class="cur-tab" data-cur="VND" onclick="selectExpCur('VND')">🇻🇳 베트남</button>
-        <button type="button" class="cur-tab" data-cur="KRW" onclick="selectExpCur('KRW')">🇰🇷 원화</button>
+      <div class="sub-tabs" id="expCurTabs">
+        <button type="button" class="sub-tab active" data-cur="JPY" onclick="selectExpCur('JPY')">🇯🇵 엔화</button>
+        <button type="button" class="sub-tab" data-cur="THB" onclick="selectExpCur('THB')">🇹🇭 태국</button>
+        <button type="button" class="sub-tab" data-cur="EUR" onclick="selectExpCur('EUR')">🇪🇺 유로</button>
+        <button type="button" class="sub-tab" data-cur="USD" onclick="selectExpCur('USD')">🇺🇸 달러</button>
+        <button type="button" class="sub-tab" data-cur="TWD" onclick="selectExpCur('TWD')">🇹🇼 대만</button>
+        <button type="button" class="sub-tab" data-cur="VND" onclick="selectExpCur('VND')">🇻🇳 베트남</button>
+        <button type="button" class="sub-tab" data-cur="KRW" onclick="selectExpCur('KRW')">🇰🇷 원화</button>
       </div>
       <div class="rate-info-bar" id="expRateInfo">실시간 환율 자동 적용 중...</div>
 
@@ -528,7 +568,6 @@
 </div>
 
 <script>
-  // --- 가족 별명 관리 (직접 등록 + 기기 저장 + 시트 작성자 자동 동기화) ---
   const STORAGE_KEY_MEMBERS = 'family_travel_members_v1';
   const STORAGE_KEY_CURRENT = 'family_travel_current_user_v1';
 
@@ -588,6 +627,7 @@
   let compressedPhotoBase64 = '';
   let editPhotoBase64 = '';
   let lastTransNative = '', lastTransLangCode = 'ja-JP';
+  let selectedScheduleDate = 'ALL';
 
   let liveRates = { JPY: 9.2, THB: 40.5, EUR: 1490, USD: 1380, TWD: 43, VND: 0.055, KRW: 1 };
   let selectedSettingCur = 'JPY';
@@ -607,7 +647,7 @@
 
   async function fetchLiveRates() {
     try {
-      const res = await fetch('https://open.er-api.com/v6/latest/KRW');
+      const res = await fetch('[https://open.er-api.com/v6/latest/KRW](https://open.er-api.com/v6/latest/KRW)');
       const data = await res.json();
       if (data && data.rates) {
         ['JPY', 'THB', 'EUR', 'USD', 'TWD', 'VND'].forEach(code => {
@@ -627,7 +667,7 @@
   }
 
   function highlightTab(containerId, curCode) {
-    document.querySelectorAll(`#${containerId} .cur-tab`).forEach(btn => {
+    document.querySelectorAll(`#${containerId} .sub-tab`).forEach(btn => {
       btn.classList.toggle('active', btn.dataset.cur === curCode);
     });
   }
@@ -787,7 +827,7 @@
     const dest = document.getElementById('navDest').value.trim();
     if (!dest) return notify('도착지를 입력하세요!');
     const orig = document.getElementById('navOrigin').value.trim();
-    let url = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest) + '&travelmode=transit';
+    let url = '[https://www.google.com/maps/dir/?api=1&destination=](https://www.google.com/maps/dir/?api=1&destination=)' + encodeURIComponent(dest) + '&travelmode=transit';
     if (orig) url += '&origin=' + encodeURIComponent(orig);
     window.open(url, '_blank');
   }
@@ -796,7 +836,7 @@
   function savePlan() {
     const place = document.getElementById('planPlace').value.trim();
     if (!place) return notify('장소명을 입력하세요!');
-    const row = [document.getElementById('planCat').value, place, document.getElementById('planMemo').value, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place), currentUser];
+    const row = [document.getElementById('planCat').value, place, document.getElementById('planMemo').value, '[https://www.google.com/maps/search/?api=1&query=](https://www.google.com/maps/search/?api=1&query=)' + encodeURIComponent(place), currentUser];
     document.getElementById('planPlace').value = '';
     document.getElementById('planMemo').value = '';
     notify('저장 중...');
@@ -823,20 +863,101 @@
       document.getElementById('editPlanCat').value,
       place,
       document.getElementById('editPlanMemo').value,
-      'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place),
+      '[https://www.google.com/maps/search/?api=1&query=](https://www.google.com/maps/search/?api=1&query=)' + encodeURIComponent(place),
       currentUser
     ];
     notify('계획 수정 중...');
     runServer('updateItem', { sheetName: '계획', id, rowData }, d => { closeBox('editPlanBox'); renderAll(d); notify('계획 수정 완료!'); });
   }
 
-  // --- 2. 일정 ---
+  // --- 2. 일정 & 날짜별 서브 탭 ---
+  function selectScheduleDate(dateKey) {
+    selectedScheduleDate = dateKey;
+    if (dateKey !== 'ALL' && dateKey !== '미지정') {
+      document.getElementById('schDate').value = dateKey;
+    }
+    renderSchedulesAndSummary();
+  }
+
+  function renderSchedulesAndSummary() {
+    const allSch = [...(appData.schedules || [])].sort((a, b) =>
+      (String(a['날짜'] || '9999-99-99') + String(a['시간'] || '')).localeCompare(String(b['날짜'] || '9999-99-99') + String(b['시간'] || ''))
+    );
+
+    const dateSet = new Set();
+    allSch.forEach(item => {
+      const d = String(item['날짜'] || '').slice(0, 10).trim();
+      dateSet.add(d || '미지정');
+    });
+    const dates = Array.from(dateSet).sort();
+
+    if (selectedScheduleDate !== 'ALL' && !dates.includes(selectedScheduleDate)) {
+      selectedScheduleDate = 'ALL';
+    }
+
+    // 1) 일정 탭 날짜별 소규모 서브 탭
+    const tabBar = document.getElementById('scheduleDateTabs');
+    let tabsHtml = `<button type="button" class="sub-tab ${selectedScheduleDate === 'ALL' ? 'active' : ''}" onclick="selectScheduleDate('ALL')">전체 (${allSch.length})</button>`;
+    dates.forEach((d, idx) => {
+      const shortLabel = d === '미지정' ? '날짜 미지정' : `${idx + 1}일차 (${d.slice(5)})`;
+      tabsHtml += `<button type="button" class="sub-tab ${selectedScheduleDate === d ? 'active' : ''}" onclick="selectScheduleDate('${d}')">${shortLabel}</button>`;
+    });
+    tabBar.innerHTML = tabsHtml;
+
+    // 2) 선택된 날짜 일정 카드 목록
+    const filteredSch = selectedScheduleDate === 'ALL'
+      ? allSch
+      : allSch.filter(item => (String(item['날짜'] || '').slice(0, 10).trim() || '미지정') === selectedScheduleDate);
+
+    document.getElementById('scheduleList').innerHTML = filteredSch.length
+      ? filteredSch.map(i => `
+          <div class="card">
+            <div style="font-size:12px; color:#E08E79; font-weight:bold;">${i['날짜'] || '날짜 미지정'} ${i['시간'] || ''} · ${i['작성자'] || ''}</div>
+            <div style="font-size:16px; font-weight:bold; margin:3px 0;">${i['장소명']}</div>
+            <div style="font-size:13px; color:#777;">${i['메모/예약정보'] || ''}</div>
+            <div class="card-actions">
+              <a class="chip-btn map" href="[https://www.google.com/maps/search/?api=1&query=$](https://www.google.com/maps/search/?api=1&query=$){encodeURIComponent(i['장소명'])}" target="_blank">📍 지도</a>
+              <button type="button" class="chip-btn edit" onclick="openEditSchedule('${i.ID}')">✏️ 수정</button>
+              <button type="button" class="chip-btn del" onclick="delRow('일정', '${i.ID}')">삭제</button>
+            </div>
+          </div>
+        `).join('')
+      : `<div class="card" style="text-align:center; color:#888; font-size:13px;">등록된 일정이 없습니다.</div>`;
+
+    // 3) 계획 탭 상단 읽기 전용 요약 타임테이블
+    const ttBox = document.getElementById('summaryTimetable');
+    if (!allSch.length) {
+      ttBox.innerHTML = `<div style="font-size:12px; color:#888; text-align:center; padding:10px 0;">일정 탭에 일정을 등록하면 자동으로 요약표가 만들어집니다.</div>`;
+      return;
+    }
+
+    ttBox.innerHTML = dates.map((d, idx) => {
+      const dayItems = allSch.filter(item => (String(item['날짜'] || '').slice(0, 10).trim() || '미지정') === d);
+      const dayHeader = d === '미지정' ? '📅 날짜 미지정 일정' : `📅 ${idx + 1}일차 · ${d}`;
+      const rowsHtml = dayItems.map(it => `
+        <tr>
+          <th>${it['시간'] || '--:--'}</th>
+          <td>
+            <strong>${it['장소명']}</strong>
+            ${it['메모/예약정보'] ? `<div style="font-size:11.5px; color:#777; margin-top:2px;">${it['메모/예약정보']}</div>` : ''}
+          </td>
+        </tr>
+      `).join('');
+      return `
+        <div class="tt-day-title">${dayHeader}</div>
+        <table class="tt-table"><tbody>${rowsHtml}</tbody></table>
+      `;
+    }).join('');
+  }
+
   function saveSchedule() {
     const place = document.getElementById('schPlace').value.trim();
     if (!place) return notify('장소명을 입력하세요!');
-    const row = [document.getElementById('schDate').value, document.getElementById('schTime').value, place, document.getElementById('schMemo').value, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place), currentUser];
+    const dVal = document.getElementById('schDate').value;
+    const row = [dVal, document.getElementById('schTime').value, place, document.getElementById('schMemo').value, '[https://www.google.com/maps/search/?api=1&query=](https://www.google.com/maps/search/?api=1&query=)' + encodeURIComponent(place), currentUser];
     document.getElementById('schPlace').value = '';
     document.getElementById('schMemo').value = '';
+    if (dVal) selectedScheduleDate = dVal;
     notify('일정 저장 중...');
     runServer('addItem', { sheetName: '일정', rowData: row }, d => { renderAll(d); notify('일정 저장 완료!'); });
   }
@@ -863,7 +984,7 @@
       document.getElementById('editSchTime').value,
       place,
       document.getElementById('editSchMemo').value,
-      'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place),
+      '[https://www.google.com/maps/search/?api=1&query=](https://www.google.com/maps/search/?api=1&query=)' + encodeURIComponent(place),
       currentUser
     ];
     notify('일정 수정 중...');
@@ -1201,33 +1322,24 @@
     highlightTab('expCurTabs', selectedExpCur);
     updateExpRateLabel();
 
+    // 1. 계획
     document.getElementById('planList').innerHTML = (data.plans || []).map(i => `
       <div class="card">
         <div style="font-size:11px; color:#E08E79; font-weight:bold;">${i['카테고리'] || ''} · ${i['작성자'] || ''}</div>
         <div style="font-size:15px; font-weight:bold; margin:3px 0;">${i['장소명']}</div>
         <div style="font-size:13px; color:#777;">${i['메모/추천메뉴'] || ''}</div>
         <div class="card-actions">
-          <a class="chip-btn map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i['장소명'])}" target="_blank">📍 지도</a>
+          <a class="chip-btn map" href="[https://www.google.com/maps/search/?api=1&query=$](https://www.google.com/maps/search/?api=1&query=$){encodeURIComponent(i['장소명'])}" target="_blank">📍 지도</a>
           <button type="button" class="chip-btn edit" onclick="openEditPlan('${i.ID}')">✏️ 수정</button>
           <button type="button" class="chip-btn del" onclick="delRow('계획', '${i.ID}')">삭제</button>
         </div>
       </div>
     `).join('');
 
-    const sortedSch = [...(data.schedules || [])].sort((a, b) => (String(a['날짜']) + String(a['시간'])).localeCompare(String(b['날짜']) + String(b['시간'])));
-    document.getElementById('scheduleList').innerHTML = sortedSch.map(i => `
-      <div class="card">
-        <div style="font-size:12px; color:#E08E79; font-weight:bold;">${i['날짜']} ${i['시간']} · ${i['작성자']}</div>
-        <div style="font-size:16px; font-weight:bold; margin:3px 0;">${i['장소명']}</div>
-        <div style="font-size:13px; color:#777;">${i['메모/예약정보'] || ''}</div>
-        <div class="card-actions">
-          <a class="chip-btn map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i['장소명'])}" target="_blank">📍 지도</a>
-          <button type="button" class="chip-btn edit" onclick="openEditSchedule('${i.ID}')">✏️ 수정</button>
-          <button type="button" class="chip-btn del" onclick="delRow('일정', '${i.ID}')">삭제</button>
-        </div>
-      </div>
-    `).join('');
+    // 2. 일정 날짜별 서브 탭 & 계획 탭 요약 타임테이블 동시 렌더링
+    renderSchedulesAndSummary();
 
+    // 3. 기념품
     document.getElementById('souvenirList').innerHTML = (data.souvenirs || []).map(i => {
       const done = String(i['구매완료']).toUpperCase() === 'TRUE';
       const photo = i['사진'] || '';
@@ -1256,6 +1368,7 @@
       `;
     }).join('');
     
+    // 5. 경비
     let sumKrw = 0;
     document.getElementById('expenseList').innerHTML = (data.expenses || []).map(i => {
       const amt = parseFloat(String(i['현지금액(엔)'] || '0').replace(/,/g, '')) || 0;
@@ -1286,6 +1399,7 @@
     }).join('');
     document.getElementById('totalKrw').innerText = sumKrw.toLocaleString() + ' 원';
 
+    // 6. 다이어리 & 체크리스트
     document.getElementById('diaryList').innerHTML = (data.diaries || []).map(i => `
       <div class="card">
         <div style="font-size:11px; color:#888;">${i['날짜'] || ''} · 작성: ${i['작성자'] || ''}</div>
@@ -1320,7 +1434,7 @@
   window.onload = function() {
     renderMemberBar();
     fetchLiveRates();
-    notify('가족 여행 데이터 불러오는 중...');
+    notify('우리 가족 여행 데이터 불러오는 중...');
     runServer('getData', {}, renderAll);
   };
 </script>
